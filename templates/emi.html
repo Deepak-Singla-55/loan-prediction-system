@@ -1,0 +1,84 @@
+{% extends 'base.html' %}
+{% load static %}
+{% block title %}EMI Calculator | Loan Prediction and Analysis System{% endblock %}
+{% block scripts %}
+    <script defer src="{% static 'js/charts.js' %}"></script>
+    <script defer src="{% static 'js/emi-math.js' %}"></script>
+    <script defer src="{% static 'js/emi.js' %}"></script>
+{% endblock %}
+
+{% block content %}
+<h1>EMI Calculator</h1>
+<p class="muted">Estimate monthly repayments at a fixed annual interest rate, excluding fees and taxes.</p>
+<noscript><p class="alert">Enable JavaScript to use the calculator.</p></noscript>
+
+<div class="split">
+    <form id="emi-form" class="card form-stack">
+        <div>
+            <label for="amount">Loan amount (INR)</label>
+            <input id="amount" type="number" value="500000" min="0.01" max="9999999999.99" step="0.01" required>
+            <input id="amount-slider" type="range" min="1000" max="50000000" step="1000" value="500000" aria-label="Adjust loan amount">
+        </div>
+        <div>
+            <label for="rate">Annual interest rate (%)</label>
+            <input id="rate" type="number" placeholder="Enter an annual rate" min="0" max="100" step="0.01" required>
+            <input id="rate-slider" type="range" min="0" max="100" step="0.01" value="0" aria-label="Adjust annual interest rate">
+        </div>
+        <div class="form-grid">
+            <div>
+                <label for="tenure">Loan tenure</label>
+                <input id="tenure" type="number" min="1" max="50" step="1" value="5" required>
+                <input id="tenure-slider" type="range" min="1" max="50" value="5" aria-label="Adjust loan tenure">
+            </div>
+            <div>
+                <label for="unit">Tenure unit</label>
+                <select id="unit"><option value="years">Years</option><option value="months">Months</option></select>
+            </div>
+        </div>
+        <div class="actions"><button type="reset" class="secondary">Reset Calculator</button></div>
+        <p id="emi-feedback" role="status" class="muted">Enter an annual interest rate to calculate repayments.</p>
+    </form>
+
+    <section class="card" aria-label="Repayment totals" aria-live="polite">
+        <h2>Repayment Estimate</h2>
+        <dl>
+            <dt>Monthly EMI</dt><dd class="metric" id="payment">&mdash;</dd>
+            <dt>Principal amount</dt><dd id="principal">&mdash;</dd>
+            <dt>Total interest</dt><dd id="interest">&mdash;</dd>
+            <dt>Total repayment</dt><dd id="total">&mdash;</dd>
+        </dl>
+        <p class="muted">The final instalment may differ due to rounding to paise.</p>
+    </section>
+</div>
+
+<div id="repayment" hidden>
+    <div class="split spaced">
+        <section class="card">
+            <h3>Principal Versus Interest</h3>
+            <canvas id="emi-doughnut" class="chart" tabindex="0" aria-label="Principal versus interest"></canvas>
+            <p class="chart-info muted"></p>
+        </section>
+        <section class="card">
+            <h3>Outstanding Balance by Month</h3>
+            <canvas id="emi-balance" class="chart" tabindex="0" aria-label="Outstanding balance by month"></canvas>
+            <p class="chart-info muted"></p>
+        </section>
+    </div>
+
+    <section class="section">
+        <h2>Monthly amortization schedule</h2>
+        <p><button type="button" class="secondary" id="csv">Download CSV</button></p>
+        <div class="table-scroll" tabindex="0" role="region" aria-label="Monthly amortization schedule">
+            <table>
+                <thead>
+                    <tr>
+                        <th scope="col">Month</th><th scope="col">Instalment</th><th scope="col">Principal</th>
+                        <th scope="col">Interest</th><th scope="col">Outstanding balance</th>
+                    </tr>
+                </thead>
+                <tbody id="schedule"></tbody>
+            </table>
+        </div>
+    </section>
+</div>
+{% endblock %}

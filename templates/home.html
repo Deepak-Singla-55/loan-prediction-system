@@ -1,0 +1,40 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<section class="card">
+    <h1>Loan Prediction and Analysis System</h1>
+    <p>Submit a sample loan application, view an approval estimate, and calculate monthly repayments.</p>
+    <a class="button" href="{% url 'apply_loan' %}">Apply for Loan</a>
+</section>
+
+<section id="loans" class="section" aria-labelledby="categories-heading">
+    <h2 id="categories-heading">Loan Categories</h2>
+    <div class="cards category-grid">
+        {% for key, label, icon, description in categories %}
+            <article class="card">
+                <h3>{{ label }}</h3>
+                <p>{{ description }}</p>
+                <a class="button secondary" href="{% url 'apply_loan' %}?loan_type={{ key }}"
+                   aria-label="Apply now for {{ label }}">Apply Now</a>
+            </article>
+        {% endfor %}
+    </div>
+</section>
+
+<div class="split section">
+    <section class="card">
+        <h2>Project Features</h2>
+        <ul>
+            <li>Loan approval estimates and downloadable application reports</li>
+            <li><a href="{% url 'emi' %}">EMI calculator</a> with a monthly repayment schedule</li>
+            <li><a href="{% url 'performance' %}">Model performance</a> and staff access to loan analytics</li>
+            <li>Application history and a REST API for managing records</li>
+        </ul>
+    </section>
+    <section class="card">
+        <h2>About the Platform</h2>
+        <p>The platform uses a Random Forest model to estimate loan approval based on application details.</p>
+        <p>The dataset does not include loan categories, so all categories use the same model. Estimates are for educational use only.</p>
+    </section>
+</div>
+{% endblock %}

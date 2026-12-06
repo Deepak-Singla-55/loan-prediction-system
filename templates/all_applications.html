@@ -1,0 +1,52 @@
+{% extends 'base.html' %}
+{% load humanize %}
+
+{% block content %}
+<h1>{% if user.is_staff %}All Applications{% else %}Application History{% endif %}</h1>
+<p><a class="button" href="{% url 'apply_loan' %}">Start Application</a></p>
+{% include 'filters.html' %}
+<div class="table-scroll" tabindex="0" role="region" aria-label="Application history">
+    <table>
+        <thead>
+            <tr>
+                <th scope="col">ID</th>
+                <th scope="col">Applicant</th>
+                <th scope="col">Category</th>
+                <th scope="col">Requested Amount</th>
+                <th scope="col">Prediction</th>
+                <th scope="col">Date</th>
+                <th scope="col">Actions</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for application in page_obj %}
+                <tr>
+                    <th scope="row">#{{ application.pk }}</th>
+                    <td>{{ application.applicant_name }}</td>
+                    <td>{{ application.get_loan_type_display }}</td>
+                    <td>&#8377;{{ application.loan_amount|intcomma }}</td>
+                    <td><strong class="status {{ application.prediction|lower }}">{{ application.prediction }}</strong></td>
+                    <td>{{ application.date_applied|date:"j M Y" }}</td>
+                    <td>
+                        <div class="actions row-actions">
+                            <a class="button secondary" href="{% url 'prediction_result' application.pk %}" aria-label="View application {{ application.pk }}">View</a>
+                            <a class="button secondary" href="{% url 'edit_application' application.pk %}" aria-label="Edit application {{ application.pk }}">Edit</a>
+                            <a class="button secondary" href="{% url 'download_report' application.pk %}" aria-label="Download report for application {{ application.pk }}">Download</a>
+                            <a class="button secondary delete-link" href="{% url 'delete_application' application.pk %}" aria-label="Delete application {{ application.pk }}">Delete</a>
+                        </div>
+                    </td>
+                </tr>
+            {% empty %}
+                <tr><td colspan="7">No applications match.</td></tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+{% if page_obj.has_other_pages %}
+    <nav class="actions spaced" aria-label="Application pages">
+        {% if page_obj.has_previous %}<a href="{% querystring page=page_obj.previous_page_number %}">Previous</a>{% endif %}
+        <span>Page {{ page_obj.number }} of {{ page_obj.paginator.num_pages }}</span>
+        {% if page_obj.has_next %}<a href="{% querystring page=page_obj.next_page_number %}">Next</a>{% endif %}
+    </nav>
+{% endif %}
+{% endblock %}

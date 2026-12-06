@@ -1,0 +1,1 @@
+{% extends 'base.html' %}{% block content %}<section class="card narrow"><h1>{{ heading }}</h1><form method="post" data-loading>{% csrf_token %}{{ form.as_p }}<button type="submit" data-label="{{ action }}">{{ action }}</button></form>{% if action == 'Register' %}<p><a href="{% url 'login' %}">Sign in to an existing account</a></p>{% endif %}</section>{% endblock %}

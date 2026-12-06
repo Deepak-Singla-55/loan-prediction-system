@@ -1,0 +1,49 @@
+{% load static %}
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>{% block title %}Loan Prediction and Analysis System{% endblock %}</title>
+    <link rel="stylesheet" href="{% static 'css/style.css' %}">
+    <script defer src="{% static 'js/site.js' %}"></script>
+    {% block scripts %}{% endblock %}
+</head>
+<body>
+    <a class="skip" href="#main">Skip to content</a>
+    <header class="site-header">
+        <div class="wrap">
+            <a class="brand" href="{% url 'home' %}">Loan Prediction and Analysis System</a>
+            <nav class="nav" aria-label="Main navigation">
+                <button type="button" class="menu secondary" aria-expanded="false" aria-controls="navigation">Menu</button>
+                <div class="links" id="navigation">
+                    <a href="{% url 'home' %}">Home</a>
+                    <a href="{% url 'apply_loan' %}">Apply for Loan</a>
+                    <a href="{% url 'emi' %}">EMI Calculator</a>
+                    <a href="{% url 'performance' %}">Model Performance</a>
+                    {% if user.is_authenticated %}
+                        <a href="{% url 'all_applications' %}">Application History</a>
+                        {% if user.is_staff %}<a href="{% url 'analytics' %}">Analytics</a>{% endif %}
+                        <a href="{% url 'profile' %}">Profile</a>
+                        <form method="post" action="{% url 'logout' %}">
+                            {% csrf_token %}
+                            <button class="secondary" type="submit">Sign out</button>
+                        </form>
+                    {% else %}
+                        <a href="{% url 'login' %}">Sign in</a>
+                    {% endif %}
+                </div>
+            </nav>
+        </div>
+    </header>
+
+    <main id="main" class="wrap">
+        {% for message in messages %}<p class="alert" role="status">{{ message }}</p>{% endfor %}
+        {% block content %}{% endblock %}
+    </main>
+
+    <footer class="site-footer">
+        <div class="wrap">© 2026 Loan Prediction and Analysis System. All Rights Reserved.</div>
+    </footer>
+</body>
+</html>

@@ -1,0 +1,46 @@
+{% extends 'base.html' %}
+{% load l10n humanize %}
+{% block title %}Application #{{ application.pk }} | Loan Prediction and Analysis System{% endblock %}
+
+{% block content %}
+<h1>Application #{{ application.pk }}</h1>
+<div class="split">
+    <section class="card">
+        <h2>Application Details</h2>
+        <dl>
+            <dt>Applicant</dt><dd>{{ application.applicant_name }}</dd>
+            <dt>Loan category</dt><dd>{{ application.get_loan_type_display }}</dd>
+            <dt>Requested amount</dt><dd>&#8377;{{ application.loan_amount|intcomma }}</dd>
+            <dt>Annual income</dt><dd>&#8377;{{ application.income_annum|intcomma }}</dd>
+            <dt>CIBIL score</dt><dd>{{ application.cibil_score }}</dd>
+            <dt>Loan tenure</dt><dd>{{ application.loan_term }} years</dd>
+            <dt>Application date</dt><dd>{{ application.date_applied|date:"j F Y, H:i" }}</dd>
+            <dt>Residential assets</dt><dd>&#8377;{{ application.residential_assets_value|intcomma }}</dd>
+            <dt>Commercial assets</dt><dd>&#8377;{{ application.commercial_assets_value|intcomma }}</dd>
+            <dt>Luxury assets</dt><dd>&#8377;{{ application.luxury_assets_value|intcomma }}</dd>
+            <dt>Bank assets</dt><dd>&#8377;{{ application.bank_asset_value|intcomma }}</dd>
+        </dl>
+    </section>
+    <section class="card">
+        <h2>Prediction Result</h2>
+        <p><strong class="status {{ application.prediction|lower }}">{{ application.prediction }}</strong></p>
+        {% if application.approval_probability is not None %}
+            <label for="approval-probability">Model-estimated approval probability</label>
+            <div class="probability">
+                <progress id="approval-probability" value="{{ application.approval_percent|unlocalize }}" max="100">{{ application.approval_percent|floatformat:1 }}%</progress>
+                <strong>{{ application.approval_percent|floatformat:1 }}%</strong>
+            </div>
+        {% else %}
+            <p>Estimated approval probability unavailable.</p>
+        {% endif %}
+        <p class="disclaimer">{{ disclaimer }}</p>
+    </section>
+</div>
+<div class="actions spaced">
+    <a class="button" href="{% url 'emi' %}#amount={{ application.loan_amount|unlocalize }}&amp;tenure={{ application.loan_term|unlocalize }}&amp;unit=years">Calculate EMI</a>
+    <a class="button secondary" href="{% url 'download_report' application.pk %}">Download Report</a>
+    <a href="{% url 'all_applications' %}">Application History</a>
+    <a href="{% url 'apply_loan' %}?loan_type={{ application.loan_type }}">Apply Again</a>
+    <a href="{% url 'home' %}">Return Home</a>
+</div>
+{% endblock %}
