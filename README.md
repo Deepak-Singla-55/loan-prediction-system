@@ -1,160 +1,106 @@
 # Loan Prediction and Analysis System
 
-This Django-based B.Tech CSE project lets users submit sample loan applications, view machine-learning approval estimates, and calculate monthly instalments.
+A web application developed using Django and Machine Learning to predict loan approval based on the applicant's financial details. The system also provides an EMI calculator, loan analysis and application management.
 
 ## Features
 
-- Eight loan categories, a guided application form, prediction results, PDF reports, and searchable application history.
-- Account registration, sign-in, POST-only sign-out, password changes, and scoped application access.
-- A reducing-balance EMI calculator with interactive charts, zero-interest support, monthly balances, and CSV export.
-- Staff-only analytics derived from stored applications, a separate offline ML performance dashboard, and Django admin.
-- Session- and Basic-authenticated REST endpoints for application CRUD.
+- Loan approval prediction using Machine Learning
+- Different loan categories
+- Loan approval probability
+- EMI calculator
+- User registration and login
+- Loan application history
+- Analytics dashboard
+- Machine Learning model comparison
+- Downloadable PDF reports
+- REST API for CRUD operations
+- Django admin panel
 
-## Stack and layout
+## Technologies Used
 
-The project uses Python 3.14, Django, Django REST Framework, SQLite, pandas, NumPy, scikit-learn, joblib, Matplotlib, Seaborn, and HTML/CSS/JavaScript. The charts and EMI calculator run locally in the browser with no CDN dependency. Matplotlib's PDF backend creates downloadable reports.
+- Python
+- Django
+- Django REST Framework
+- HTML, CSS and JavaScript
+- SQLite
+- Pandas and NumPy
+- Matplotlib and Seaborn
+- Scikit-learn
+- Joblib
 
-| Path | Purpose |
-| --- | --- |
-| `loanproject/` | Environment configuration, URL routing, ASGI and WSGI |
-| `loans/` | Models, form validation, views, permissions, reports, analytics, API, admin and tests |
-| `templates/`, `static/` | Django HTML templates, shared styles and frontend scripts |
-| `dataset/` | Source and cleaned educational data |
-| `ml_model/` | Trusted original model, exploratory data analysis, offline evaluation and saved metrics |
+## Machine Learning Algorithms
 
-## Run locally
+- Logistic Regression
+- Decision Tree
+- Random Forest
 
-Use the existing Windows virtual environment:
+The system uses a trained Random Forest model to predict loan approval.
 
-```powershell
-.\venv\Scripts\python.exe manage.py check
-.\venv\Scripts\python.exe manage.py migrate
-.\venv\Scripts\python.exe manage.py runserver 127.0.0.1:8000
-```
+## Project Structure
 
-For a fresh checkout or virtual environment:
+    loan_prediction/
+    ├── loanproject/
+    ├── loans/
+    ├── dataset/
+    ├── ml_model/
+    ├── templates/
+    ├── static/
+    ├── manage.py
+    └── requirements.txt
 
-```powershell
-py -3.14 -m venv venv
-.\venv\Scripts\python.exe -m pip install -r requirements.txt
-.\venv\Scripts\python.exe manage.py migrate
-.\venv\Scripts\python.exe manage.py createsuperuser
-.\venv\Scripts\python.exe manage.py runserver 127.0.0.1:8000
-```
+## Installation
 
-Open [the local homepage](http://127.0.0.1:8000/) and register a test account. Use a staff or superuser account to view analytics. Admin model changes require Django's application permissions.
+1. Clone the repository.
+2. Open the project folder.
+3. Create a virtual environment.
 
-### Database setup and migration
+    python -m venv venv
 
-SQLite is the local default. For this upgrade, the existing SQLite database was backed up using SQLite's backup API before migration. Migration `loans.0003` adds loan category, approval probability, nullable ownership and a unique optional submission token. Existing loan fields and predictions are retained. Legacy rows use the Other Loan category, retain a null probability and owner, and appear only to staff. Staff can assign an owner deliberately in admin.
+4. Activate the virtual environment.
 
-Back up local databases before applying schema changes. Keep the database and backups private and outside version control. SQLite is suitable for a local demo. Set the PostgreSQL environment variables in `.env.example` when using PostgreSQL.
+    .\venv\Scripts\activate
 
-## Machine learning workflow
+5. Install the required libraries.
 
-The original Random Forest artifact is used for inference. The feature order is taken from the fitted estimator, and the approved class is found in the estimator's class labels before reading its probability. The database and API store a probability from 0 to 1. Screens and reports show a percentage. Category and applicant name are excluded from prediction inputs. If inference fails, the application is saved as Pending with an unavailable probability.
+    pip install -r requirements.txt
 
-Run the evaluation from the project root:
+6. Apply database migrations.
 
-```powershell
-.\venv\Scripts\python.exe ml_model/train_model.py
-```
+    python manage.py migrate
 
-This fits and evaluates three candidates offline. The workflow removes duplicate rows, reserves a stratified 20% holdout, selects a candidate by five-fold stratified training F1, and then evaluates all three candidates once on the same holdout. Logistic Regression scaling is fitted within the pipeline for each fold. The script writes `ml_model/metrics.json` and leaves `loan_model.pkl` intact. The saved metrics characterize the offline evaluation, with no claim of independent validation of the original artifact. Model replacement is a separate deployment decision. Load only trusted pickle artifacts and retain the pinned scikit-learn version.
+7. Run the Django server.
 
-### Dataset and units
+    python manage.py runserver
 
-The supplied files match the 4,269-row [Loan Approval Prediction dataset](https://www.kaggle.com/datasets/architsharma01/loan-approval-prediction-dataset). Its CSV has no unit metadata. The application uses whole **years** for `loan_term`, consistent with [documentation containing the same first record](https://github.com/mukulkatewa/loan-approval-prediction) and [another analysis of the matching dataset](https://github.com/nadakhadim33/loan-approval-prediction). Third-party descriptions disagree about the unit, so years is an explicit interpretation. Existing values are preserved and the EMI calculator converts years to months. Monetary inputs are in INR. The model's training tenures span 2–20 years, so estimates outside that range are extrapolations.
-
-The dataset provides no loan categories, independent lending validation, or documented representative sampling frame. Labels can reflect historical or simulated selection rules, and financial, education, and employment inputs can carry socioeconomic bias. Feature importance describes what a fitted model uses, and provides no individual explanation. Probabilities are uncalibrated educational estimates. Use the project with dummy records for demonstrations.
+Open http://127.0.0.1:8000/ in your browser.
 
 ## REST API
 
-| Endpoint | Methods | Successful status |
-| --- | --- | --- |
-| `/api/loans/` | GET, POST | 200, 201 |
-| `/api/loans/<id>/` | GET, PUT, PATCH, DELETE | 200, 200, 200, 204 |
+| Method | Endpoint | Description |
+|--------|----------|-------------|
+| GET | /api/loans/ | View applications |
+| POST | /api/loans/ | Create application |
+| GET | /api/loans/id/ | View single application |
+| PUT | /api/loans/id/ | Update application |
+| PATCH | /api/loans/id/ | Partial update |
+| DELETE | /api/loans/id/ | Delete application |
 
-Use the DRF browsable API with a signed-in session and CSRF token, or Basic authentication with HTTPS outside local development. Normal users see only their own records. Staff can see and manage all records. Inaccessible IDs return 404; invalid requests return 400. The API ignores supplied ID, ownership, prediction, probability and application date. Use a client-generated UUID in the optional `Idempotency-Key` header and reuse it for submission retries. A duplicate key for the same account returns 400 and leaves the first record intact.
+## Dataset
 
-Example POST body and complete PUT body:
+[Loan Approval Prediction Dataset - Kaggle](https://www.kaggle.com/datasets/architsharma01/loan-approval-prediction-dataset)
 
-```json
-{
-  "applicant_name": "Sample Applicant",
-  "loan_type": "home",
-  "no_of_dependents": 2,
-  "education": "Graduate",
-  "self_employed": "No",
-  "income_annum": "9600000.00",
-  "loan_amount": "29900000.00",
-  "loan_term": 12,
-  "cibil_score": 778,
-  "residential_assets_value": "2400000.00",
-  "commercial_assets_value": "17600000.00",
-  "luxury_assets_value": "22700000.00",
-  "bank_asset_value": "8000000.00"
-}
-```
+## Future Improvements
 
-For PATCH, send only the fields being updated, for example `{"cibil_score": 760}`. Loan type values are `personal`, `home`, `gold`, `education`, `vehicle`, `business`, `property`, and `other`.
+- Category-specific loan prediction
+- Improved model accuracy and probability calibration
+- Integration with PostgreSQL
+- Cloud deployment
 
-Example response shape when a prediction is unavailable. A successful inference instead returns Approved or Rejected and a numeric probability.
+## Note
 
-```json
-{
-  "id": 42,
-  "owner": 7,
-  "prediction": "Pending",
-  "approval_probability": null,
-  "date_applied": "2026-12-06T10:00:00+05:30",
-  "applicant_name": "Sample Applicant",
-  "loan_type": "home",
-  "no_of_dependents": 2,
-  "education": "Graduate",
-  "self_employed": "No",
-  "income_annum": "9600000.00",
-  "loan_amount": "29900000.00",
-  "loan_term": 12,
-  "cibil_score": 778,
-  "residential_assets_value": "2400000.00",
-  "commercial_assets_value": "17600000.00",
-  "luxury_assets_value": "22700000.00",
-  "bank_asset_value": "8000000.00"
-}
-```
+This project is developed for learning and demonstration purposes. Predictions do not represent actual bank loan approval.
 
-## Screenshots
+## Author
 
-The demo walkthrough covers the homepage, category-selected form, eligibility result, EMI calculator, application history, staff analytics and ML comparison. Capture private screens using dummy account and application data.
-
-## Tests
-
-```powershell
-.\venv\Scripts\python.exe manage.py check
-.\venv\Scripts\python.exe manage.py makemigrations --check --dry-run
-.\venv\Scripts\python.exe manage.py test
-```
-
-The tests cover authentication, CSRF, shared validation, predictions and class ordering, duplicate form submissions, API CRUD, staff and owner permissions, reports, dashboard aggregation and EMI math. Install Node.js to run the JavaScript calculation test through Django's test suite. Django uses a separate test database.
-
-## Deployment
-
-On a Linux host with Python 3.14, install `requirements-production.txt`, set the variables in `.env.example` through the host's environment or secret manager, and generate a unique production secret key. Django reads process environment variables directly. Enable `DJANGO_TRUST_HTTPS_PROXY` only when a trusted proxy strips incoming forwarded headers and sets its own verified HTTPS header.
-
-```bash
-python -m pip install -r requirements-production.txt
-python manage.py migrate
-python manage.py collectstatic --noinput
-python manage.py check --deploy
-gunicorn loanproject.wsgi:application
-```
-
-Serve collected assets and terminate TLS at the hosting layer or reverse proxy. Supply the trusted model artifact with the deployment. The Procfile provides the WSGI launch command for compatible hosts. Production hosting and PostgreSQL require environment-specific verification.
-
-Enable `DJANGO_HSTS_SUBDOMAINS` and `DJANGO_HSTS_PRELOAD` only when the domain and all subdomains are intentionally covered by HTTPS and the domain owner has chosen preloading. Django's deployment check reports warnings for these opt-in settings.
-
-## Future improvements
-
-Independent validation, probability calibration, and bias assessment require appropriately sourced data. Category-specific estimates require a dataset with meaningful loan category labels. Larger hosted installations can benefit from database-side chart bucketing, account recovery, and audit logging.
+Deepak Singla
 
